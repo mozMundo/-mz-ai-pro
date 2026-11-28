@@ -1,0 +1,45 @@
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const API=(window.MZ_API_URL||'http://localhost:4000').replace(/\/$/,'');
+const views={chat:'Assistente IA',code:'Laboratório de código',projects:'Os meus projetos',plans:'Planos e pagamentos'};
+let token=localStorage.getItem('mzai_session')||'', credits=0, selectedFiles=[], history=[];
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function showView(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');$$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===name));$('#pageTitle').textContent=views[name];$('.sidebar').classList.remove('open')}
+$$('.nav').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
+$('#menuBtn').addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
+$('#newChat').addEventListener('click',()=>{history=[];$('#messages').innerHTML='';showView('chat');toast('Nova conversa iniciada')});
+$$('.suggestion').forEach(b=>b.addEventListener('click',()=>{$('#prompt').value=b.dataset.prompt;$('#prompt').focus()}));
+function renderCredits(){const a=$('#tokenCount'),b=$('#planTokenCount'),c=$('#headerTokenCount');if(a)a.textContent=credits;if(b)b.textContent=credits;if(c)c.textContent=credits;$('#planLabel').innerHTML=token?`Conta ativa · ${credits} tokens`:'Plano gratuito';$('#headerTokens').title=token?`Saldo da tua conta: ${credits} tokens`:'5 tokens grátis após entrar com Google';}
+function openAuth(){ $('#authOverlay').hidden=false; initializeGoogle(); }
+$('#authButton').addEventListener('click',()=>token?logout():openAuth());$('#authClose').addEventListener('click',()=>$('#authOverlay').hidden=true);
+function initializeGoogle(){
+ const clientId=window.MZ_GOOGLE_CLIENT_ID||'YOUR_GOOGLE_CLIENT_ID';
+ const note=$('#googleConfigNote');
+ if(!window.google?.accounts?.id){setTimeout(()=>{if(!window.google?.accounts?.id)note.textContent='O login Google será ativado quando GOOGLE_CLIENT_ID estiver configurado e o domínio autorizado na Google Cloud Console.'},500);return;}
+ if(clientId==='YOUR_GOOGLE_CLIENT_ID'){note.textContent='Define MZ_GOOGLE_CLIENT_ID no frontend e GOOGLE_CLIENT_ID no backend para ativar o botão Google.';return;}
+ note.textContent='';$('#googleButton').innerHTML='';google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential});google.accounts.id.renderButton($('#googleButton'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:320});
+}
+async function handleGoogleCredential(response){try{const d=await api('/api/auth/google',{method:'POST',body:JSON.stringify({credential:response.credential})});const firstLogin=!!d.isNewUser;token=d.token;localStorage.setItem('mzai_session',token);credits=d.credits??5;renderCredits();$('#authOverlay').hidden=true;$('#authButton').textContent='Terminar sessão';toast('Sessão iniciada com Google.');if(firstLogin&&!localStorage.getItem('mzai_onboarding_seen'))$('#onboardingOverlay').hidden=false;}catch(e){toast(e.message)}}
+$('#skipOnboarding').addEventListener('click',()=>{localStorage.setItem('mzai_onboarding_seen','1');$('#onboardingOverlay').hidden=true;showView('chat');});
+async function api(path,opts={}){const headers={'Content-Type':'application/json',...(opts.headers||{})};if(token)headers.Authorization='Bearer '+token;const r=await fetch(API+path,{...opts,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||`Erro ${r.status}`);return data;}
+function logout(){token='';credits=0;localStorage.removeItem('mzai_session');renderCredits();$('#authButton').textContent='Conta';$('#authButton').onclick=openAuth;toast('Sessão terminada.');}
+$('#authButton').onclick=openAuth;
+async function refreshSession(){if(!token){renderCredits();return}try{const d=await api('/api/auth/me');credits=d.credits;renderCredits();$('#authButton').textContent='Terminar sessão';$('#authButton').onclick=logout;}catch{logout()}}
+async function checkHealth(){try{const d=await api('/api/health');$('#apiStatus').innerHTML=`<i></i> ${d.aiConfigured?'API IA configurada':'A aguardar configuração da IA'}`;$('#apiStatus').style.color=d.aiConfigured?'#52d69a':'#e7bb65';}catch{$('#apiStatus').textContent='API indisponível';$('#apiStatus').style.color='#ff8c8c'}}
+refreshSession();checkHealth();if(!token)openAuth();
+$('#fileInput').addEventListener('change',e=>{selectedFiles=[...selectedFiles,...e.target.files].slice(0,5);$('#fileChips').innerHTML=selectedFiles.map(f=>`<span class="file-chip">${escapeHtml(f.name)}</span>`).join('');e.target.value='';});
+// Enter envia; Shift+Enter insere uma nova linha.
+$('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatForm').requestSubmit();}});
+// Ditado por voz usando a API de reconhecimento de fala disponível no navegador.
+$('#micButton').addEventListener('click',()=>{const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){toast('O ditado por voz não está disponível neste navegador.');return;}const recognition=new SpeechRecognition();recognition.lang='pt-MZ';recognition.interimResults=false;recognition.maxAlternatives=1;const button=$('#micButton');button.classList.add('recording');button.textContent='●';recognition.onresult=e=>{const spoken=e.results[0][0].transcript;$('#prompt').value=($('#prompt').value+' '+spoken).trim();$('#prompt').focus();};recognition.onerror=()=>toast('Não foi possível captar a voz. Verifica a permissão do microfone.');recognition.onend=()=>{button.classList.remove('recording');button.textContent='♩';};try{recognition.start();}catch{button.classList.remove('recording');button.textContent='♩';toast('O microfone já está ativo.');}});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addMessage(role,text){const el=document.createElement('div');el.className=role==='user'?'user-msg':'assistant-msg';if(role==='user')el.textContent=text;else{const logo=document.createElement('div');logo.className='mini-logo';logo.textContent='✦';const body=document.createElement('div');const name=document.createElement('b');name.textContent='MZ AI PRO';const p=document.createElement('p');p.textContent=text;body.append(name,p);el.append(logo,body);}$('#messages').append(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function fileToData(f){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:f.name,mimeType:f.type||'application/octet-stream',data:String(r.result).split(',')[1]});r.onerror=reject;r.readAsDataURL(f)});}
+$('#chatForm').addEventListener('submit',async e=>{e.preventDefault();const value=$('#prompt').value.trim();if(!value&&!selectedFiles.length)return;if(!token){openAuth();toast('Entra com Google para começar.');return;}
+const files=selectedFiles;const display=(value||'Analisa os ficheiros enviados.')+(files.length?' · '+files.map(f=>f.name).join(', '):'');addMessage('user',display);$('#prompt').value='';selectedFiles=[];$('#fileChips').innerHTML='';const send=$('.send');send.disabled=true;send.textContent='…';
+try{const encoded=await Promise.all(files.map(fileToData));const userMessage={role:'user',content:value||'Analisa os ficheiros anexados. Responde em português e explica passo a passo.'};const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({messages:[...history,userMessage],files:encoded})});history.push(userMessage,{role:'assistant',content:data.result});credits=data.credits??credits;renderCredits();addMessage('assistant',data.result);}catch(err){addMessage('assistant','Não foi possível concluir o pedido: '+err.message);if(/créditos insuficientes/i.test(err.message))showView('plans');}finally{send.disabled=false;send.textContent='↑';}});
+function runPreview(){const html=$('#codeEditor').value;$('#preview').srcdoc=html;toast('Pré-visualização atualizada');}
+$('#runCode').addEventListener('click',runPreview);runPreview();
+$('#downloadCode').addEventListener('click',()=>{const blob=new Blob([$('#codeEditor').value],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mz-ai-pro-projeto.html';a.click();URL.revokeObjectURL(a.href);});
+$('#newProject').addEventListener('click',()=>{showView('code');toast('Cria o teu projeto no laboratório')});
+$$('.pay-plan').forEach(btn=>btn.addEventListener('click',async()=>{if(!token){openAuth();toast('Entra com Google antes de comprar um passe.');return;}const phone=prompt('Introduz o número M-Pesa no formato 258XXXXXXXXX:');if(!phone)return;try{const d=await api('/api/payments/mpesa/create',{method:'POST',body:JSON.stringify({phone,planId:btn.dataset.plan})});$('#onboardingOverlay').hidden=true;localStorage.setItem('mzai_onboarding_seen','1');toast(d.message||'Pedido de pagamento criado.');}catch(err){toast(err.message)}}));

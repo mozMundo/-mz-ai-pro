@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MZ AI PRO</title><link rel="stylesheet" href="styles.css"><meta name="google-signin-client_id" content="YOUR_GOOGLE_CLIENT_ID"><script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">✦</div><div><b>MZ AI PRO</b><small>Inteligência sem limites</small></div></div>
+    <button class="new-chat" id="newChat">＋ Nova conversa</button>
+    <div class="nav-label">FERRAMENTAS</div>
+    <button class="nav active" data-view="chat">◈ <span>Assistente IA</span></button>
+    <button class="nav" data-view="code">⌘ <span>Laboratório de código</span></button>
+    <button class="nav" data-view="projects">▣ <span>Os meus projetos</span></button>
+    <button class="nav" data-view="plans">◇ <span>Planos e pagamentos</span></button>
+    <div class="side-bottom"><div class="user"><div class="avatar">U</div><div><b>Utilizador</b><small id="planLabel">Plano gratuito · <span id="tokenCount">5</span> tokens</small></div><span class="dot"></span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div class="crumb">MZ AI PRO <span>/</span> <b id="pageTitle">Assistente IA</b></div><div class="top-actions"><span class="status" id="apiStatus"><i></i> A verificar serviço</span><span class="token-pill" id="headerTokens" title="Saldo de tokens"><span>✦</span> <b id="headerTokenCount">5</b> tokens</span><button class="secondary" id="authButton">Conta</button><button class="upgrade" data-goto="plans">✦ Atualizar plano</button></div></header>
+    <section class="view active" id="chatView">
+      <div class="welcome">
+        <div class="orb">✦</div><div class="eyebrow">O TEU ASSISTENTE INTELIGENTE</div>
+        <h1>Olá! Em que posso<br><em>ajudar hoje?</em></h1>
+        <p>Analisa imagens, resolve problemas, cria código e transforma ideias em projetos.</p>
+      </div>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Analisa esta imagem e explica o que observas."><b>▧ Analisar imagem</b><small>Compreender imagens e encontrar problemas</small></button>
+        <button class="suggestion" data-prompt="Cria uma página HTML moderna para uma empresa."><b>⌘ Criar website</b><small>Gerar HTML, CSS e JavaScript</small></button>
+        <button class="suggestion" data-prompt="Ajuda-me a resolver um problema passo a passo."><b>✧ Resolver problema</b><small>Explicações claras e organizadas</small></button>
+        <button class="suggestion" data-prompt="Cria um plano completo para um projeto digital."><b>▣ Criar projeto</b><small>Planeamento e estrutura de projeto</small></button>
+      </div>
+      <div class="chat-area"><div class="messages" id="messages"><div class="assistant-msg"><div class="mini-logo">✦</div><div><b>MZ AI</b><p>Sou a MZ AI PRO. Inicia sessão para usar os teus créditos e conversar com o modelo de inteligência artificial configurado.</p></div></div></div></div>
+      <div class="composer-wrap">
+        <div class="file-chips" id="fileChips"></div>
+        <form class="composer" id="chatForm"><label class="attach" title="Anexar imagens ou ficheiros" aria-label="Anexar imagens ou ficheiros">＋<input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.pptx" multiple hidden></label><textarea id="prompt" rows="1" placeholder="Pergunta à MZ AI PRO..."></textarea><button class="mic-button" id="micButton" type="button" title="Ditado por voz" aria-label="Ditado por voz">♩</button><button class="send" type="submit" title="Enviar mensagem (Enter)" aria-label="Enviar mensagem">↑</button></form>
+        <div class="composer-hint"><span>＋ Imagens e ficheiros</span><span>Microfone para ditar</span><span><kbd>Enter</kbd> enviar · <kbd>Shift + Enter</kbd> nova linha</span></div>
+        <div class="disclaimer">A IA pode cometer erros. Verifica informações importantes antes de agir.</div>
+      </div>
+    </section>
+    <section class="view" id="codeView">
+      <div class="section-head"><div><div class="eyebrow">AMBIENTE DE DESENVOLVIMENTO</div><h1>Laboratório de código</h1><p>Escreve, edita e pré-visualiza HTML, CSS e JavaScript.</p></div><button class="primary" id="downloadCode">↓ Descarregar HTML</button></div>
+      <div class="editor-layout"><div class="editor-panel"><div class="editor-toolbar"><span>● index.html</span><button id="runCode">▶ Executar pré-visualização</button></div><textarea id="codeEditor" spellcheck="false"><!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Arial; background: #101426; color: white; display:grid; place-items:center; min-height:90vh; }
+    .card { padding: 36px; border: 1px solid #354064; border-radius: 18px; text-align:center; }
+    button { background:#8b5cf6; color:white; border:0; padding:12px 20px; border-radius:9px; }
+  </style>
+</head>
+<body><div class="card"><h1>Olá, Moçambique! 🇲🇿</h1><p>O teu primeiro projeto na MZ AI PRO.</p><button onclick="alert('Está a funcionar!')">Testar</button></div></body>
+</html></textarea></div><div class="preview-panel"><div class="preview-title">PRÉ-VISUALIZAÇÃO <span>Sandbox</span></div><iframe id="preview" sandbox="allow-scripts"></iframe></div></div>
+      <p class="hint">A pré-visualização usa um iframe isolado. A execução de projetos completos no servidor exigirá um serviço de sandbox separado.</p>
+    </section>
+    <section class="view" id="projectsView"><div class="section-head"><div><div class="eyebrow">ESPAÇO DE TRABALHO</div><h1>Os meus projetos</h1><p>Organiza os teus trabalhos e exporta os teus ficheiros.</p></div><button class="primary" id="newProject">＋ Novo projeto</button></div><div class="empty-card"><div class="empty-icon">▣</div><h2>Ainda não tens projetos</h2><p>Cria o teu primeiro projeto no Laboratório de código.</p><button class="secondary" data-goto="code">Abrir laboratório</button></div></section>
+    <section class="view" id="plansView"><div class="section-head"><div><div class="eyebrow">PLANOS DE ACESSO</div><h1>Continua com a MZ AI PRO</h1><p>Experimenta gratuitamente e escolhe o acesso que combina contigo.</p></div></div>
+      <div class="token-banner"><div><span class="eyebrow">OS TEUS TOKENS GRATUITOS</span><h2><strong id="planTokenCount">5</strong> tokens disponíveis</h2><p>Cada pedido enviado à IA consome créditos. O custo pode variar conforme a ferramenta utilizada.</p></div><div class="token-mark">✦</div></div>
+      <div class="plans">
+        <article class="plan"><span class="plan-tag">ACESSO CURTO</span><h2>Passe Diário</h2><div class="price">27 <small>MT / 24 horas</small></div><p>Para tarefas rápidas e experimentação.</p><ul><li>Acesso premium por 24 horas</li><li>Quota diária definida</li><li>Chat, imagens e documentos</li></ul><button class="secondary pay-plan" data-plan="daily">Escolher passe diário</button></article>
+        <article class="plan"><span class="plan-tag">FLEXIBILIDADE</span><h2>Passe Semanal</h2><div class="price">72 <small>MT / 7 dias</small></div><p>Para estudar e trabalhar durante a semana.</p><ul><li>Acesso premium por 7 dias</li><li>Quota semanal definida</li><li>Ferramentas de programação</li></ul><button class="secondary pay-plan" data-plan="weekly">Escolher passe semanal</button></article>
+        <article class="plan featured"><span class="plan-tag">MELHOR VALOR</span><h2>Pro Mensal</h2><div class="price">219 <small>MT / 30 dias</small></div><p>Para utilizar a plataforma regularmente.</p><ul><li>Acesso premium por 30 dias</li><li>Quota mensal definida</li><li>Análise de imagens e documentos</li><li>Geração e exportação de projetos</li></ul><button class="primary pay-plan" data-plan="monthly">Pagar com M-Pesa</button></article>
+      </div><small class="muted">Os pagamentos M-Pesa serão ativados após configurar o fornecedor, as credenciais e os callbacks oficiais.</small></section>
+    <footer>© 2026 MZ AI PRO · Construída para criar mais.</footer>
+  </main>
+</div>
+<div class="auth-overlay" id="authOverlay" hidden><div class="auth-card"><button type="button" class="auth-close" id="authClose">×</button><div class="logo auth-logo">✦</div><div class="eyebrow">BEM-VINDO À MZ AI PRO</div><h2>Entra para continuar</h2><p class="auth-copy">A tua inteligência artificial para estudar, criar e trabalhar.</p><div id="googleButton" class="google-button-wrap"></div><p class="muted">Continua com a tua conta Google. Recebes 5 tokens gratuitos ao entrar pela primeira vez.</p><div class="auth-config-note" id="googleConfigNote">Configuração Google OAuth necessária: define GOOGLE_CLIENT_ID no backend e o mesmo ID nesta página.</div></div></div>
+<div class="onboarding-overlay" id="onboardingOverlay" hidden><div class="onboarding-card"><div class="eyebrow">ESCOLHE COMO QUERES COMEÇAR</div><h2>Desbloqueia todo o potencial</h2><p class="auth-copy">Escolhe um passe Pro ou continua gratuitamente com os teus 5 tokens.</p><div class="onboarding-plans"><article><small>24 HORAS</small><b>Diário</b><strong>27 MT</strong><button class="secondary pay-plan" data-plan="daily">Escolher</button></article><article><small>7 DIAS</small><b>Semanal</b><strong>72 MT</strong><button class="secondary pay-plan" data-plan="weekly">Escolher</button></article><article class="onboarding-featured"><small>30 DIAS · MELHOR VALOR</small><b>Mensal</b><strong>219 MT</strong><button class="primary pay-plan" data-plan="monthly">Escolher</button></article></div><div class="payment-method"><span class="payment-label">Método de pagamento local</span><div class="mpesa-brand"><img src="assets/mpesa-mark.svg" alt="M-Pesa"/><span>M-Pesa</span></div><small>Pagamento móvel em Moçambique · integração comercial pendente</small></div><button class="skip-button" id="skipOnboarding">Pular por agora — continuar com 5 tokens grátis</button></div></div>
+<div class="toast" id="toast"></div><script>window.MZ_GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";</script><script src="app.js"></script>
+</body></html>
