@@ -1,4 +1,4 @@
-import { APP_SETTINGS } from "../../../config.js";
+import { APP_SETTINGS } from "../../config.js";
 
 export const APP_CONFIG = {
   name: APP_SETTINGS?.name || "MZ AI PRO",
